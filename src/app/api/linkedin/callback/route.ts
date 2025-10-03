@@ -18,9 +18,22 @@ export async function GET(request: NextRequest) {
     const clientId = process.env.LINKEDIN_CLIENT_ID;
     const clientSecret = process.env.LINKEDIN_CLIENT_SECRET;
 
-    if (!clientId || !clientSecret) {
+    console.log('LinkedIn callback - Environment check:', {
+      hasClientId: !!clientId,
+      hasClientSecret: !!clientSecret,
+      clientIdPreview: clientId ? clientId.substring(0, 9) + "..." : "Not set"
+    });
+
+    if (!clientId) {
       return NextResponse.json(
-        { success: false, error: 'LinkedIn credentials not configured' },
+        { success: false, error: 'LinkedIn Client ID not configured. Please set LINKEDIN_CLIENT_ID environment variable.' },
+        { status: 500 }
+      );
+    }
+
+    if (!clientSecret) {
+      return NextResponse.json(
+        { success: false, error: 'LinkedIn Client Secret not configured. Please set LINKEDIN_CLIENT_SECRET environment variable.' },
         { status: 500 }
       );
     }
