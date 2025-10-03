@@ -100,16 +100,45 @@ const Sidebar = React.memo(() => {
     console.log('Sidebar item clicked:', name);
   }, []);
 
+  // Helper function to determine if a sidebar item is active
+  const isItemActive = useCallback((item: typeof sidebarItems[0]) => {
+    console.log(`🔍 Checking: ${item.name}`, { pathname, href: item.href });
+    
+    // Normalize pathname by removing trailing slashes and query params
+    const normalizedPathname = pathname.replace(/\/$/, '').split('?')[0];
+    const normalizedHref = item.href.replace(/\/$/, '');
+    
+    // Special case for Overview - only active on exact match
+    if (normalizedHref === '/creator') {
+      const isActive = normalizedPathname === '/creator';
+      console.log(`${isActive ? '✅' : '❌'} Overview check:`, { 
+        normalizedPathname, 
+        normalizedHref, 
+        isActive 
+      });
+      return isActive;
+    }
+    
+    // For all other routes, check if pathname starts with the href
+    const isActive = normalizedPathname.startsWith(normalizedHref);
+    console.log(`${isActive ? '✅' : '❌'} Other route check:`, { 
+      normalizedPathname, 
+      normalizedHref, 
+      isActive 
+    });
+    return isActive;
+  }, [pathname]);
+
   // Memoized sidebar items
   const sidebarItemsList = useMemo(() => 
     sidebarItems.map((item) => (
       <SidebarItem
         key={item.name}
         item={item}
-        isActive={pathname.startsWith(item.href)}
+        isActive={isItemActive(item)}
         onItemClick={handleItemClick}
       />
-    )), [pathname, handleItemClick]);
+    )), [isItemActive, handleItemClick]);
 
   return (
     <div className="w-64 bg-white/90 backdrop-blur-sm shadow-xl border-r border-gray-200/50 flex flex-col h-full">
@@ -124,6 +153,8 @@ const Sidebar = React.memo(() => {
             <p className="text-xs text-gray-500">Creator Platform</p>
           </div>
         </div>
+        {/* Debug info */}
+       
       </div>
       
       {/* Navigation */}
@@ -137,7 +168,7 @@ const Sidebar = React.memo(() => {
       <div className="p-4 border-t border-gray-200/50 bg-gray-50/50">
         <UserInfo user={user} />
         <div className="mt-3">
-          <Logout className="w-full justify-center bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 shadow-sm" />
+          <Logout className="w-full justify-center flex bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 shadow-sm" />
         </div>
       </div>
     </div>
